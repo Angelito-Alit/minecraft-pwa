@@ -1,70 +1,122 @@
-# Getting Started with Create React App
+# Minecraft PWA - Aplicación Web Progresiva
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Una aplicación web progresiva con temática de Minecraft que demuestra el uso de todas las tecnologías modernas de PWA, incluyendo el acceso real a hardware del dispositivo.
 
-## Available Scripts
+## Características principales
 
-In the project directory, you can run:
+- **Pantallas de splash y home** con diseño responsivo
+- **Renderizado híbrido** (cliente y servidor)
+- **Gestión de datos** local, remoto y offline
+- **Notificaciones push** en tiempo real
+- **Uso real de hardware** (cámara, GPS, vibración, batería)
 
-### `npm start`
+## Stack tecnológico
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- Frontend: React 18 con React Router
+- Backend: Node.js con Express
+- Base de datos: Firebase Firestore
+- PWA: Service Workers y Web App Manifest
+- Notificaciones: Firebase Cloud Messaging
+- Estilos: CSS personalizado con tema pixel art
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Instalación
 
-### `npm test`
+### Prerrequisitos
+- Node.js 16 o superior
+- npm o yarn
+- Cuenta de Firebase (opcional para funcionalidades online)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Pasos
 
-### `npm run build`
+```bash
+# Clonar el repositorio
+git clone https://github.com/tu-usuario/minecraft-pwa.git
+cd minecraft-pwa
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+# Instalar dependencias
+npm install
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+# Configurar variables de entorno
+cp .env.example .env
+# Editar .env con tus datos de Firebase
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+# Ejecutar en desarrollo
+npm run dev
+```
 
-### `npm run eject`
+La aplicación estará disponible en:
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:5000
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Configuración de Firebase (opcional)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Si quieres que funcionen las características online:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+1. Crear proyecto en Firebase Console
+2. Habilitar Firestore Database
+3. Habilitar Cloud Messaging
+4. Copiar la configuración al archivo `.env`
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+La app funciona perfectamente sin Firebase usando almacenamiento local.
 
-## Learn More
+## Funcionalidades implementadas
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Renderizado
+- **CSR (Cliente)**: Rutas principales con React Router
+- **SSR (Servidor)**: Páginas especiales en `/ssr/*` generadas con Express
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Gestión de datos
+- **Remoto**: Firebase Firestore para sincronización
+- **Local**: localStorage como fallback
+- **Offline**: Service Worker con cache automático
 
-### Code Splitting
+### Hardware del dispositivo
+- **Cámara**: Acceso real para tomar fotos
+- **GPS**: Obtención de coordenadas precisas
+- **Vibración**: Feedback háptico en interacciones
+- **Batería**: Información en tiempo real
+- **Sensores**: Acelerómetro y giroscopio
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### PWA
+- Instalable en dispositivos móviles y desktop
+- Funciona completamente offline
+- Notificaciones push y locales
+- Splash screen personalizada
 
-### Analyzing the Bundle Size
+## Estructura del proyecto
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+```
+minecraft-pwa/
+├── public/              # Archivos estáticos y configuración PWA
+├── src/
+│   ├── components/      # Componentes React
+│   ├── firebase.js      # Configuración Firebase
+│   ├── App.js          # Componente principal
+│   └── index.js        # Punto de entrada
+├── server.js           # Servidor Express
+├── .env.example        # Variables de entorno ejemplo
+└── package.json        # Dependencias y scripts
+```
 
-### Making a Progressive Web App
+## Scripts disponibles
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+```bash
+npm run dev    
+npm run client 
+npm run server    
+npm run build    
+npm start       
+```
 
-### Advanced Configuration
+## Testing de funcionalidades
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### PWA
+1. Abrir DevTools > Application > Service Workers
+2. Verificar registro del Service Worker
+3. Probar modo offline desconectando red
+4. Intentar instalar la app desde el navegador
 
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### Hardware
+1. **Cámara**: Botón "Abrir Cámara" en home
+2. **Sensores**: Botón "Mostrar Sensores" para sensores basicos de un dispositivo.
+3. **Notificaciones**: Se activan automáticamente en interacciones
