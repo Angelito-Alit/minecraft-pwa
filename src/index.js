@@ -2,17 +2,40 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
-
-// Registro del Service Worker y configuración PWA
+  
 import { messaging } from './firebase';
 import { getToken, onMessage } from 'firebase/messaging';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(<App />);
 
+// Función helper para mostrar notificaciones
+async function showNotification(title, body) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      if ('serviceWorker' in navigator) {
+        const registration = await navigator.serviceWorker.ready;
+        registration.showNotification(title, {
+          body: body,
+          icon: '/logo192.png',
+          badge: '/logo192.png',
+          vibrate: [200, 100, 200]
+        });
+      }
+    } catch (error) {
+      console.error('Error mostrando notificación:', error);
+    }
+  }
+}
+
 // Configuración de notificaciones push
 async function setupNotifications() {
   try {
+    if (!messaging) {
+      console.log('Firebase Messaging no disponible en este navegador');
+      return;
+    }
+
     const permission = await Notification.requestPermission();
     
     if (permission === 'granted') {
@@ -28,7 +51,9 @@ async function setupNotifications() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ token })
-        });
+        }).catch(err => console.log('Error suscribiendo:', err));
+        
+        showNotification('Minecraft PWA', 'Notificaciones activadas correctamente');
       }
     }
   } catch (error) {
@@ -36,27 +61,23 @@ async function setupNotifications() {
   }
 }
 
-// Escucha mensajes cuando la app está en primer plano
-onMessage(messaging, (payload) => {
-  console.log('Mensaje recibido:', payload);
-  if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification(payload.notification.title, {
-      body: payload.notification.body,
-      icon: '/logo192.png',
-      badge: '/logo192.png'
-    });
-  }
-});
+// Escucha mensajes 
+if (messaging) {
+  onMessage(messaging, async (payload) => {
+    console.log('Mensaje recibido:', payload);
+    showNotification(
+      payload.notification.title,
+      payload.notification.body
+    );
+  });
+}
 
 // Inicializa notificaciones
 setupNotifications();
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
-  
-  // Guarda el evento para mostrarlo después
   window.deferredPrompt = e;
-  
-  // Muestra botón de instalación personalizado
   showInstallButton();
 });
 

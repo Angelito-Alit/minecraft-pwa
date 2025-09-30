@@ -80,14 +80,28 @@ function Home() {
   };
 
   // Muestra notificación
-  const showNotification = (message) => {
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification('Minecraft PWA', {
-        body: message,
-        icon: '/logo192.png'
-      });
+const showNotification = async (title, body) => {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      if ('serviceWorker' in navigator) {
+        const registration = await navigator.serviceWorker.ready;
+        registration.showNotification(title, {
+          body: body,
+          icon: '/logo192.png',
+          badge: '/logo192.png',
+          vibrate: [100, 50, 100]
+        });
+      } else {
+        new Notification(title, {
+          body: body,
+          icon: '/logo192.png'
+        });
+      }
+    } catch (error) {
+      console.error('Error mostrando notificación:', error);
     }
-  };
+  }
+};
 
   // Usa vibración si está disponible
   const handleVibration = () => {

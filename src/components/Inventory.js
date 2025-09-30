@@ -100,21 +100,32 @@ function Inventory() {
     setSelectedSlot(null);
   };
 
-  const useItem = (slotIndex) => {
-    const item = inventory[slotIndex];
-    if (item) {
-      // Usar el item
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Minecraft PWA', {
-          body: `Usaste ${item.name}!`,
-          icon: '/logo192.png'
-        });
-      }
-      if ('vibrate' in navigator) {
-        navigator.vibrate([50, 50, 50]);
+  // Usa item del inventario
+const useItem = async (slotIndex) => {
+  const item = inventory[slotIndex];
+  if (item) {
+    // Mostrar notificación compatible
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        if ('serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.ready;
+          registration.showNotification('Minecraft PWA', {
+            body: `Usaste ${item.name}!`,
+            icon: '/logo192.png',
+            badge: '/logo192.png',
+            vibrate: [50, 50, 50]
+          });
+        }
+      } catch (error) {
+        console.error('Error:', error);
       }
     }
-  };
+    
+    if ('vibrate' in navigator) {
+      navigator.vibrate([50, 50, 50]);
+    }
+  }
+};
 
   return (
     <div className="inventory-page">

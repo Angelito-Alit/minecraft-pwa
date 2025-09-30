@@ -36,9 +36,7 @@
 ### 5. Hardware del Dispositivo (10/10)
 - 📸 Cámara que solo vizualiza el entorno
 - 🔋 Batería en tiempo real
-- 🗺️ GPS con coordenadas precisas
-- 📳 Vibración con patrones personalizados
-- 🏃 Sensores de movimiento (acelerómetro)
+- 🗺️ GPS con coordenadas
 
 ## 🔧 INSTALACIÓN Y USO
 

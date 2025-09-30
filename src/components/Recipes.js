@@ -136,27 +136,34 @@ function Recipes() {
   });
 
   // Crea una receta (simulación)
-  const craftRecipe = (recipe) => {
-    if ('vibrate' in navigator) {
-      navigator.vibrate([100, 50, 100]);
+  const craftRecipe = async (recipe) => {
+  if ('vibrate' in navigator) {
+    navigator.vibrate([100, 50, 100]);
+  }
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      if ('serviceWorker' in navigator) {
+        const registration = await navigator.serviceWorker.ready;
+        registration.showNotification('Minecraft PWA', {
+          body: `¡Creaste ${recipe.name}!`,
+          icon: '/logo192.png',
+          badge: '/logo192.png'
+        });
+      }
+    } catch (error) {
+      console.error('Error:', error);
     }
-    // Notificación
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification('Minecraft PWA', {
-        body: `¡Creaste ${recipe.name}!`,
-        icon: '/logo192.png'
-      });
-    }
+  }
 
-    // Efecto visual simple
-    const button = document.querySelector(`#craft-${recipe.id}`);
-    if (button) {
-      button.style.background = '#4CAF50';
-      setTimeout(() => {
-        button.style.background = '';
-      }, 500);
-    }
-  };
+  // Efecto visual simple
+  const button = document.querySelector(`#craft-${recipe.id}`);
+  if (button) {
+    button.style.background = '#4CAF50';
+    setTimeout(() => {
+      button.style.background = '';
+    }, 500);
+  }
+};
 
   return (
     <div className="recipes-page">

@@ -6,8 +6,11 @@ function DeviceFeatures() {
   const [batteryInfo, setBatteryInfo] = useState(null);
   const [motionData, setMotionData] = useState(null);
   const [isListening, setIsListening] = useState(false);
+  const [isSecureContext, setIsSecureContext] = useState(true);
 
   useEffect(() => {
+    // Verifica si estamos en contexto seguro
+    setIsSecureContext(window.isSecureContext);
     detectDeviceFeatures();
     getBatteryInfo();
     startMotionListening();
@@ -15,8 +18,8 @@ function DeviceFeatures() {
 
   const detectDeviceFeatures = () => {
     const features = {
-      camera: 'mediaDevices' in navigator && 'getUserMedia' in navigator.mediaDevices,
-      geolocation: 'geolocation' in navigator,
+      camera: window.isSecureContext && 'mediaDevices' in navigator && 'getUserMedia' in navigator.mediaDevices,
+      geolocation: window.isSecureContext && 'geolocation' in navigator,
       vibration: 'vibrate' in navigator,
       battery: 'getBattery' in navigator,
       deviceMotion: 'DeviceMotionEvent' in window,
@@ -28,7 +31,6 @@ function DeviceFeatures() {
     setDeviceInfo(features);
   };
 
-  // Obtiene información de la batería
   const getBatteryInfo = async () => {
     if ('getBattery' in navigator) {
       try {
@@ -56,8 +58,12 @@ function DeviceFeatures() {
     }
   };
 
-  // Obtiene ubicación GPS
   const getLocation = () => {
+    if (!window.isSecureContext) {
+      alert('⚠️ La ubicación GPS solo funciona en HTTPS o localhost\n\nAccede desde http://localhost:5000 para usar esta función');
+      return;
+    }
+
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -79,7 +85,7 @@ function DeviceFeatures() {
         },
         (error) => {
           console.error('Error obteniendo ubicación:', error);
-          alert(' Error obteniendo ubicación: ' + error.message);
+          alert('⚠️ Error: ' + error.message + '\n\nLa ubicación requiere HTTPS o localhost');
         },
         {
           enableHighAccuracy: true,
@@ -90,10 +96,8 @@ function DeviceFeatures() {
     }
   };
 
-  // Prueba vibración
   const testVibration = () => {
     if ('vibrate' in navigator) {
-      // Patrón de vibración tipo Minecraft
       navigator.vibrate([200, 100, 200, 100, 400]);
     } else {
       alert('❌ Vibración no disponible en este dispositivo');
@@ -128,20 +132,41 @@ function DeviceFeatures() {
   };
 
   // Solicita permisos de notificación
-  const requestNotificationPermission = async () => {
-    if ('Notification' in window) {
+const requestNotificationPermission = async () => {
+  if ('Notification' in window) {
+    try {
       const permission = await Notification.requestPermission();
+      
       if (permission === 'granted') {
-        new Notification('Minecraft PWA', {
-          body: '🔔 ¡Notificaciones activadas correctamente!',
-          icon: '/logo192.png'
-        });
+        // Usa Service Worker para notificaciones en móviles
+        if ('serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.ready;
+          
+          registration.showNotification('Minecraft PWA', {
+            body: '¡Notificaciones activadas correctamente!',
+            icon: '/logo192.png',
+            badge: '/logo192.png',
+            vibrate: [200, 100, 200]
+          });
+        } else {
+          new Notification('Minecraft PWA', {
+            body: '¡Notificaciones activadas correctamente!',
+            icon: '/logo192.png'
+          });
+        }
+        
         if ('vibrate' in navigator) {
           navigator.vibrate(200);
         }
       }
+    } catch (error) {
+      console.error('Error solicitando permisos:', error);
+      alert('Error activando notificaciones: ' + error.message);
     }
-  };
+  } else {
+    alert(' Tu navegador no soporta notificaciones');
+  }
+};
 
   const getNetworkInfo = () => {
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -161,6 +186,21 @@ function DeviceFeatures() {
   return (
     <div className="device-features">
       <h2>📱 Características del Dispositivo</h2>
+      
+      {!isSecureContext && (
+        <div style={{
+          background: '#ff5722',
+          padding: '12px',
+          borderRadius: '8px',
+          marginBottom: '16px',
+          fontSize: '11px'
+        }}>
+          ⚠️ <strong>Contexto no seguro</strong><br/>
+          Algunas funciones (cámara, GPS) requieren HTTPS o localhost.<br/>
+          Accede desde <strong>http://localhost:5000</strong> para todas las funciones.
+        </div>
+      )}
+
       <div className="feature-section">
         <h3>🔋 Batería</h3>
         {batteryInfo ? (
@@ -180,8 +220,14 @@ function DeviceFeatures() {
           <p>❌ Información de batería no disponible</p>
         )}
       </div>
+
       <div className="feature-section">
         <h3>🗺️ Ubicación GPS</h3>
+        {!isSecureContext && (
+          <p style={{fontSize: '10px', color: '#ff5555'}}>
+            ⚠️ Requiere HTTPS o localhost
+          </p>
+        )}
         <button onClick={getLocation} className="minecraft-btn">
           📍 Obtener Ubicación Actual
         </button>
@@ -194,23 +240,16 @@ function DeviceFeatures() {
           </div>
         )}
       </div>
-      <div className="feature-section">
-        <h3>📳 Vibración</h3>
-        <button onClick={testVibration} className="minecraft-btn">
-          📳 Probar Vibración
-        </button>
-        <p>Estado: {deviceInfo.vibration ? '✅ Disponible' : '❌ No disponible'}</p>
-      </div>
+
+     
 
       <div className="feature-section">
-        <h3>🔔 Notificaciones</h3>
+        <h3>  Notificaciones</h3>
         <button onClick={requestNotificationPermission} className="minecraft-btn">
-          🔔 Activar Notificaciones
+            Activar Notificaciones
         </button>
         <p>Estado: {Notification.permission === 'granted' ? '✅ Permitidas' : '❌ No permitidas'}</p>
       </div>
-
-
 
       <style jsx>{`
         .device-features {
@@ -259,9 +298,7 @@ function DeviceFeatures() {
           transition: width 0.3s ease;
         }
 
-        .location-info,
-        .motion-data,
-        .network-info {
+        .location-info {
           background: #2E7D32;
           padding: 8px 12px;
           border-radius: 4px;
@@ -269,15 +306,8 @@ function DeviceFeatures() {
           font-size: 12px;
         }
 
-        .location-info p,
-        .motion-data p,
-        .network-info p {
+        .location-info p {
           margin: 4px 0;
-        }
-
-        .motion-data h4 {
-          margin: 8px 0 4px 0;
-          font-size: 12px;
         }
 
         @media (max-width: 768px) {
